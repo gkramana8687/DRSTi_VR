@@ -1,0 +1,781 @@
+% =====================================================================
+%  DRSTi -- VR Launch Range Simulator : progress review (Sep--Oct 2026)
+%  Layout follows the project slide template (defbox / whybox / keybox /
+%  procbox / lifebox / exbox / code + output boxes, step chips, \bref).
+%  Code shown is taken from the Unity project  E:\Kalyan\Unity\DRSTi_VR
+% =====================================================================
+\documentclass[aspectratio=169,10pt,t]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,calc}
+\pgfplotsset{compat=1.17}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\graphicspath{{figs/}}
+
+% ---------------- palette ----------------
+\definecolor{pInk}{HTML}{1F2A37}
+\definecolor{pInkLight}{HTML}{4B5563}
+\definecolor{pTeal}{HTML}{0F766E}
+\definecolor{pAmber}{HTML}{D97706}
+\definecolor{pRed}{HTML}{B91C1C}
+\definecolor{pBlue}{HTML}{1D4ED8}
+\definecolor{pGreen}{HTML}{15803D}
+\definecolor{pPurple}{HTML}{6D28D9}
+\definecolor{pPaper}{HTML}{F8FAFC}
+
+% ---------------- beamer look ----------------
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=pInk}
+\setbeamercolor{structure}{fg=pTeal}
+\setbeamercolor{alerted text}{fg=pRed}
+\setbeamertemplate{itemize items}{\color{pTeal}\scriptsize$\blacktriangleright$}
+\setbeamertemplate{enumerate items}{\color{pTeal}\bfseries\insertenumlabel.}
+\setbeamertemplate{background canvas}{\color{pPaper}\rule{\paperwidth}{\paperheight}}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=7.2mm,dp=2.4mm,leftskip=4mm,rightskip=4mm]{frametitle}%
+    \usebeamerfont{frametitle}\color{white}\insertframetitle
+  \end{beamercolorbox}%
+  \vspace{-1pt}{\color{pAmber}\rule{\paperwidth}{1.2pt}}}
+\setbeamercolor{frametitle}{bg=pInk,fg=white}
+\setbeamerfont{frametitle}{size=\normalsize,series=\bfseries}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=3.2mm,dp=1.2mm,leftskip=4mm]{footl}%
+    \fontsize{6}{7}\selectfont G.~Kalyan Ramana \;$\cdot$\; DRSTi VR Launch Range Simulator
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=3.2mm,dp=1.2mm,rightskip=4mm]{footr}%
+    \hfill\fontsize{6}{7}\selectfont Progress review: 1 Sep -- 31 Oct 2026 \quad\textbf{\insertframenumber/\inserttotalframenumber}
+  \end{beamercolorbox}}}
+\setbeamercolor{footl}{bg=pInk!8,fg=pInkLight}
+\setbeamercolor{footr}{bg=pInk!8,fg=pInkLight}
+
+% ---------------- title-bar helpers ----------------
+% step chips: 1 WHAT, 2 WHY, 3 LIFE, 4 HOW, 5 EXAMPLE / RESULT, 6 NEXT
+\newcommand{\stpcol}[1]{\ifcase#1\or pTeal\or pBlue\or pGreen\or pPurple\or pRed\or pAmber\fi}
+\newcommand{\stp}[2]{\tikz[baseline=(c.base)]\node[fill=\stpcol{#1},text=white,rounded corners=1.5pt,
+  inner xsep=2.5pt,inner ysep=1.3pt,font=\sffamily\bfseries\fontsize{5.6}{6}\selectfont](c){#1\,#2};\,}
+\newcommand{\labstp}{\tikz[baseline=(c.base)]\node[fill=pAmber,text=white,rounded corners=1.5pt,
+  inner xsep=2.5pt,inner ysep=1.3pt,font=\sffamily\bfseries\fontsize{5.6}{6}\selectfont](c){DRSTi};\,}
+\newcommand{\bref}[1]{\hfill{\fontsize{6}{7}\selectfont\mdseries\color{white!75!pInk}#1}}
+\newcommand{\colhead}[2]{{\color{#1}\sffamily\bfseries\fontsize{7.5}{9}\selectfont #2}\par\vspace{-1pt}{\color{#1}\rule{\linewidth}{0.8pt}}\par\vspace{2pt}}
+\newcommand{\labbanner}[2]{\begin{tcolorbox}[colback=pInk,colframe=pInk,coltext=white,arc=1.5mm,
+  boxsep=1pt,left=4pt,right=4pt,top=2pt,bottom=2pt,fontupper=\fontsize{6.8}{8.4}\selectfont]
+  {\color{pAmber}\bfseries #1}\quad #2\end{tcolorbox}}
+\newcommand{\vv}[1]{\mathbf{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newenvironment{frag}{\begin{itemize}\setlength\itemsep{1pt}}{\end{itemize}}
+
+% ---------------- content boxes ----------------
+\tcbset{pbase/.style={enhanced,boxrule=0.5pt,arc=1.5mm,left=3pt,right=3pt,top=2pt,bottom=2pt,
+  boxsep=1pt,before skip=3pt,after skip=3pt,fonttitle=\sffamily\bfseries\fontsize{6.6}{7.6}\selectfont,
+  fontupper=\fontsize{7.6}{9.3}\selectfont,toptitle=0.5pt,bottomtitle=0.5pt}}
+\newtcolorbox{defbox}[1][DEFINITION]{pbase,colback=pTeal!5,colframe=pTeal,title={#1}}
+\newtcolorbox{whybox}[1][WHY IT MATTERS]{pbase,colback=pBlue!5,colframe=pBlue,title={#1}}
+\newtcolorbox{keybox}[1][KEY POINT]{pbase,colback=pAmber!7,colframe=pAmber,title={#1}}
+\newtcolorbox{procbox}[1][PROCEDURE]{pbase,colback=pPurple!5,colframe=pPurple,title={#1}}
+\newtcolorbox{lifebox}[1][DAILY-LIFE PICTURE]{pbase,colback=pGreen!6,colframe=pGreen,title={#1}}
+\newtcolorbox{exbox}[1][WORKED EXAMPLE]{pbase,colback=pRed!4,colframe=pRed,title={#1}}
+
+\lstdefinestyle{cs}{language=[Sharp]C,basicstyle=\ttfamily\fontsize{6.3}{7.5}\selectfont,
+  keywordstyle=\color{pBlue}\bfseries,commentstyle=\color{pGreen}\itshape,stringstyle=\color{pRed},
+  showstringspaces=false,columns=fullflexible,keepspaces=true,tabsize=2,
+  morekeywords={var,get,set,private,public,float,bool,Vector3,Mathf}}
+\newtcblisting{csbox}[1][C\# CODE]{pbase,colback=white,colframe=pInk,title={#1},listing only,
+  listing options={style=cs}}
+\newtcblisting{outbox}[1][OUTPUT]{pbase,colback=pInk!92,colframe=pInk,coltext=white!92!pAmber,title={#1},
+  listing only,listing options={basicstyle=\ttfamily\fontsize{6.3}{7.5}\selectfont\color{white!88!pAmber},
+  columns=fullflexible,keepspaces=true}}
+
+\tikzset{m/.style={draw=#1,fill=#1!8,rounded corners=2pt,align=center,minimum height=8.5mm,text width=23mm,inner sep=2pt},
+  s/.style={draw=#1,fill=#1!8,rounded corners=2pt,align=center,minimum height=10mm,text width=21mm},
+  a/.style={-{Stealth[length=1.7mm]},thick,pInkLight}}
+\newcommand{\snap}[2]{\includegraphics[width=\linewidth,height=#2\textheight,keepaspectratio]{#1}}
+
+% =====================================================================
+\begin{document}
+
+% ---------- title ----------
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[pInk] (current page.north west) rectangle ([yshift=-0.52\paperheight]current page.north east);
+  \fill[pAmber] ([yshift=-0.52\paperheight]current page.north west) rectangle ([yshift=-0.535\paperheight]current page.north east);
+  \node[anchor=north east,inner sep=0pt] at ([xshift=-6mm,yshift=-6mm]current page.north east)
+    {\includegraphics[height=0.42\paperheight]{demo_63.jpg}};
+  \node[anchor=west,text=white,align=left,text width=0.5\paperwidth] at ([xshift=8mm,yshift=-0.24\paperheight]current page.north west)
+    {{\fontsize{7}{8}\selectfont\color{pAmber}\bfseries DRDO-FUNDED PROJECT \;$\cdot$\; IIT HYDERABAD}\\[4pt]
+     {\fontsize{20}{24}\selectfont\bfseries DRSTi}\\[2pt]
+     {\fontsize{12}{15}\selectfont VR Launch Range Simulator}\\[6pt]
+     {\fontsize{8}{10}\selectfont\color{white!80!pInk} Progress review: 1 September -- 31 October 2026}};
+  \node[anchor=north west,align=left,text=pInk] at ([xshift=8mm,yshift=-0.6\paperheight]current page.north west)
+    {{\fontsize{10}{12}\selectfont\bfseries G.~Kalyan Ramana}\\[2pt]
+     {\fontsize{7.5}{9}\selectfont Research Associate, DRSTi Project}\\
+     {\fontsize{7.5}{9}\selectfont Department of Design, IIT Hyderabad}\\[6pt]
+     {\fontsize{7}{8}\selectfont\color{pInkLight} Unity 6 (URP) $\cdot$ XR Interaction Toolkit 3 $\cdot$ OpenXR $\cdot$ Meta Quest 3S}};
+  \node[anchor=south east,text=pInkLight,font=\fontsize{7}{8}\selectfont] at ([xshift=-6mm,yshift=5mm]current page.south east) {November 2026};
+\end{tikzpicture}
+\end{frame}}
+
+% ---------- roadmap ----------
+\begin{frame}{Roadmap of this review\bref{How each slide is tagged}}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\colhead{pTeal}{PARTS}
+{\fontsize{8}{10.5}\selectfont
+\begin{enumerate}\setlength\itemsep{2pt}
+\item Project at a glance and timeline
+\item Scene, assets and software architecture
+\item Ballistics: the firing solution
+\item Operator controls, HUD and panels
+\item Target range and scoring
+\item Sea, tide and the tide firing signal
+\item VR demonstration (headset snapshots)
+\item Session logs and test results
+\item TiHAN collaboration: drone terrain scan
+\item Next steps
+\end{enumerate}}
+\column{0.44\textwidth}
+\colhead{pAmber}{SLIDE TAGS}
+{\fontsize{7.6}{10}\selectfont
+\stp{1}{WHAT} what was built\\[2pt]
+\stp{2}{WHY} why it is needed for training\\[2pt]
+\stp{3}{LIFE} an everyday picture of the idea\\[2pt]
+\stp{4}{HOW} how it works in the code\\[2pt]
+\stp{5}{RESULT} worked example or measured result\\[2pt]
+\stp{6}{NEXT} work for the coming period\par}
+\vspace{4pt}
+\begin{keybox}[SOURCE OF EVERYTHING SHOWN]
+Code boxes are copied from the Unity project \texttt{E:\textbackslash Kalyan\textbackslash Unity\textbackslash DRSTi\_VR}; results come from its \texttt{SessionLogs}; snapshots from the Quest recording of 6~Nov~2026.
+\end{keybox}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Project at a glance}
+\begin{frame}{\labstp\stp{1}{WHAT}\stp{2}{WHY}1.1 DRSTi at a glance\bref{Project brief}}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{defbox}[WHAT IS DRSTi?]
+A \textbf{virtual-reality launch range} for training missile-battery operators. The trainee stands at the battery on a real coastal terrain, sets range and apex height with the controllers, sees the predicted trajectory, fires, and is scored against targets placed down-range.
+\end{defbox}
+\begin{whybox}[WHY VR FOR THIS TRAINING?]
+\begin{frag}
+\item Live firing is costly, slow and needs a cleared range.
+\item VR repeats the full drill --- \emph{aim, check, fire, observe, assess} --- any number of times.
+\item Every shot is logged, so progress is measurable.
+\item Range conditions (tide, terrain) can be changed safely.
+\end{frag}
+\end{whybox}
+\column{0.47\textwidth}
+\begin{keybox}[OBJECTIVES FOR SEP--OCT 2026]
+\begin{enumerate}\setlength\itemsep{1pt}
+\item Working VR battery on the coastal terrain
+\item Exact, live trajectory prediction
+\item Targets, scoring and per-shot logging
+\item Realistic sea with tides and a firing signal
+\item Plan real-terrain capture with TiHAN
+\end{enumerate}
+\end{keybox}
+{\centering\fontsize{6.8}{8.4}\selectfont\setlength{\tabcolsep}{3pt}
+\rowcolors{2}{pTeal!6}{white}
+\begin{tabular}{@{}l l@{}}\toprule
+\rowcolor{pInk}\color{white}\bfseries Layer & \color{white}\bfseries Choice\\\midrule
+Engine & Unity~6.3 LTS, Universal Render Pipeline\\
+XR & XR Interaction Toolkit~3, OpenXR, Quest Link\\
+Headset & Meta Quest~3S (standalone + PC Link)\\
+Language & C\# (MonoBehaviours, editor menus)\\
+Text / UI & TextMeshPro, world-space canvases\\\bottomrule
+\end{tabular}\par}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\labstp\stp{1}{WHAT}1.2 Development timeline\bref{Dates from project files and session logs}}
+{\centering\fontsize{7}{8.8}\selectfont\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{pTeal!6}{white}
+\begin{tabular}{@{}p{0.11\textwidth} p{0.22\textwidth} p{0.58\textwidth}@{}}\toprule
+\rowcolor{pInk}\color{white}\bfseries Date & \color{white}\bfseries Stage & \color{white}\bfseries Work done\\\midrule
+Sep & Requirements, prototypes & Operator workflow (aim $\to$ fire $\to$ observe $\to$ score); earlier Unity prototypes \texttt{DRSTi}, \texttt{DRSTi-HDRP}\\
+Sep--Oct & Launcher and ballistics & \texttt{VRMissileLauncher}: turret pivots, range/apex firing solution, trajectory line, missile flight, effects\\
+13 Oct & Coastal terrain & Terrain model imported (\texttt{Terrain\_3exac.glb}, \texttt{terrain.glb})\\
+23 Oct & TiHAN meeting & Drone area-scan demo discussed with TiHAN CEO\\
+27 Oct & \texttt{DRSTi\_VR} project & URP + XR packages set up for Quest~3S (\texttt{Logs/Packages-Update.log})\\
+29 Oct & Training systems & \texttt{TargetRange}, \texttt{SessionLogger}, \texttt{LaunchHUD}; \textbf{14 test sessions}\\
+30 Oct & Sea and tide & \texttt{WaterSystem} + \texttt{DRSTiWater} shader, surf audio, splashes, clock and head-locked panels; \textbf{21 test sessions}\\
+6 Nov & Tide signal, demo & \texttt{TideAlarm} firing signal; headset recording used in Part~7\\\bottomrule
+\end{tabular}\par}
+\vspace{4pt}
+\begin{keybox}[IN NUMBERS]
+\textbf{13} DRSTi scripts + 1 shader $\cdot$ \textbf{35} logged sessions $\cdot$ \textbf{83} shots fired $\cdot$ best result a \textbf{2.7\,m} direct hit.
+\end{keybox}
+\end{frame}
+
+% =====================================================================
+\section{Scene and architecture}
+\begin{frame}{\labstp\stp{1}{WHAT}2.1 Scene content and assets\bref{\texttt{Assets/} of DRSTi\_VR}}
+\begin{columns}[T]
+\column{0.50\textwidth}
+{\centering\fontsize{6.8}{8.4}\selectfont\setlength{\tabcolsep}{3pt}
+\rowcolors{2}{pTeal!6}{white}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{3.6cm}@{}}\toprule
+\rowcolor{pInk}\color{white}\bfseries Folder & \multicolumn{1}{l}{\color{white}\bfseries Content}\\\midrule
+\texttt{Shivaram model} & coastal terrain meshes (\texttt{.glb})\\
+\texttt{MODERN WARFARE} & launcher model, \texttt{VRMissileLauncher.cs}\\
+\texttt{DRSTi/Scripts} & training systems (12 scripts)\\
+\texttt{DRSTi/Shaders} & \texttt{DRSTiWater.shader}\\
+\texttt{DRSTi/Audio} & beach-wave loops (CC0)\\
+\texttt{XR}, \texttt{XRI}, \texttt{Samples} & XR rig, Starter Assets\\
+\texttt{Scenes} & \texttt{BasicScene.unity}\\\bottomrule
+\end{tabular}\par}
+\begin{keybox}[DESIGN RULE]
+Scripts never override Inspector settings at run time: the Inspector values stay the base. Missing helpers (tide signal, panels) are \emph{added} only when absent.
+\end{keybox}
+\column{0.47\textwidth}
+\snap{demo_editor.jpg}{0.5}\\[-1pt]
+{\centering\fontsize{6.4}{7.6}\selectfont\color{pInkLight} The scene in the Unity~6.3 editor, seen inside the headset over Quest Link: terrain tile, sea plane and battery.\par}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\labstp\stp{4}{HOW}2.2 Software architecture\bref{One launcher, many listeners}}
+\centering
+\begin{tikzpicture}[font=\sffamily\fontsize{6.2}{7.2}\selectfont]
+\node[m=pRed,text width=30mm,minimum height=12mm] (L) at (0,0) {\bfseries VRMissileLauncher\\aim, firing solution,\\trajectory, missile flight};
+\node[m=pTeal] (in) at (-5.2,1.3) {\bfseries XR controllers\\trigger, sticks, A/X/Y};
+\node[m=pTeal] (ter) at (-5.2,-0.2) {\bfseries Terrain\\ground height raycasts};
+\node[m=pBlue] (W) at (-5.2,-1.7) {\bfseries WaterSystem\\sea, tide, shoreline};
+\node[m=pAmber] (T) at (-1.9,-2.1) {\bfseries TideAlarm\\green / amber / red};
+\node[m=pPurple] (R) at (4.9,1.6) {\bfseries TargetRange\\targets, scoring};
+\node[m=pPurple] (S) at (4.9,0.3) {\bfseries SessionLogger\\CSV + summary};
+\node[m=pGreen] (H) at (4.9,-1.0) {\bfseries LaunchHUD + HudText\\console, wrist panel};
+\node[m=pGreen] (C) at (1.9,-2.1) {\bfseries Framing cameras\\chase / impact / area};
+\node[m=pInk] (A) at (4.9,-2.3) {\bfseries ExplosionAudio\\sound delayed by $d/c$};
+\draw[a] (in)--(L); \draw[a] (ter)--(L); \draw[a] (W)--(T); \draw[a] (T)--(L);
+\draw[a] (W.east)--++(0.5,0)|-([yshift=-2mm]L.west);
+\draw[a] (L)--(R); \draw[a] (L)--(S); \draw[a] (L)--(H); \draw[a] (L)--(C); \draw[a] (L.south east)--(A);
+\node[font=\fontsize{5.8}{7}\selectfont\itshape,text=pInkLight] at (2.8,0.95) {\texttt{MissileImpacted} event};
+\end{tikzpicture}\\[3pt]
+\begin{keybox}[ONE RECORD PER SHOT]
+Every shot is a \texttt{ShotRecord} (aim, launch speed, predicted and actual impact, target, miss, points, tide signal). The launcher fills it; \texttt{TargetRange} scores it; \texttt{SessionLogger} writes it; the HUD shows it.
+\end{keybox}
+\end{frame}
+
+% =====================================================================
+\section{Ballistics}
+\begin{frame}[fragile]{\labstp\stp{1}{WHAT}\stp{4}{HOW}3.1 Firing solution: range + apex $\to$ $\vv v_0$\bref{\texttt{CalculateLaunchVelocity()}}}
+\begin{columns}[T]
+\column{0.47\textwidth}
+\begin{defbox}[RANGE + APEX PARAMETRISATION]
+The operator sets the horizontal range $R$ and the apex height $h$ above the launch point. With target ground $\Delta y$ above the launcher (from a terrain raycast):
+\[
+v_y=\sqrt{2gh},\qquad t_\uparrow=\frac{v_y}{g},\qquad t_\downarrow=\sqrt{\frac{2(h-\Delta y)}{g}}
+\]
+\[
+v_{xz}=\frac{R}{t_\uparrow+t_\downarrow},\qquad
+\vv v_0=v_{xz}\,\hat{\vv f}+v_y\,\hat{\vv y}
+\]
+Elevation $\theta=\tan^{-1}(v_y/v_{xz})$; time of flight $t_\uparrow+t_\downarrow$.
+\end{defbox}
+\begin{keybox}[WHY RANGE + APEX?]
+They are what an operator reasons about; the missile lands \emph{exactly} at the set range even on sloping ground. Limits: range 10--3000\,m, apex 5--1500\,m.
+\end{keybox}
+\column{0.50\textwidth}
+\begin{csbox}[VRMissileLauncher.cs]
+public Vector3 CalculateLaunchVelocity()
+{
+  Vector3 forward = Quaternion.Euler(0f, currentYaw, 0f)
+                    * Vector3.forward;
+  float g = Mathf.Abs(Physics.gravity.y);
+  Vector3 start = launchPoint.position;
+
+  // ground height at the set range, rel. to launch
+  float dy = 0f;
+  if (GroundHeightAt(start + forward * currentRange,
+                     out float gy))
+      dy = gy - start.y;
+
+  // apex must clear the target height
+  float h  = Mathf.Max(currentMaxHeight, 1f, dy + 1f);
+  float vy = Mathf.Sqrt(2f * g * h);
+  float tUp   = vy / g;
+  float tDown = Mathf.Sqrt(2f * (h - dy) / g);
+  float vxz = currentRange / (tUp + tDown);
+  return forward * vxz + Vector3.up * vy;
+}
+\end{csbox}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\labstp\stp{5}{RESULT}3.2 Worked example: 1\,km range, 120\,m apex\bref{$g=9.81$\,m/s$^2$}}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{exbox}[{FLAT GROUND, $\Delta y=0$}]
+\begin{enumerate}\setlength\itemsep{1.5pt}
+\item $v_y=\sqrt{2(9.81)(120)}=48.5$\,m/s
+\item $t_\uparrow=t_\downarrow=48.5/9.81=4.95$\,s
+\item $v_{xz}=1000/9.89=101.1$\,m/s
+\item $|\vv v_0|=112.1$\,m/s (Mach~0.33), $\theta=25.6^\circ$
+\item Time of flight $=9.9$\,s
+\end{enumerate}
+\end{exbox}
+\begin{exbox}[{TARGET 20\,m BELOW, $\Delta y=-20$\,m}]
+$t_\downarrow=\sqrt{2(140)/9.81}=5.34$\,s $\Rightarrow$ $v_{xz}=97.2$\,m/s, $|\vv v_0|=108.6$\,m/s, $\theta=26.5^\circ$, flight 10.3\,s. A lower target needs \textbf{less} horizontal speed for the same range.
+\end{exbox}
+\column{0.47\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=6.9cm,height=5.1cm,xlabel={downrange (m)},ylabel={height (m)},xmin=0,xmax=1050,ymin=-30,ymax=140,
+  axis lines=left,tick label style={font=\tiny},label style={font=\scriptsize},grid=major,grid style={pInk!10},
+  legend style={font=\tiny,at={(0.98,0.98)},anchor=north east,draw=none,fill=none}]
+\addplot[pTeal,very thick,domain=0:1000,samples=80]{48.52*(x/101.09)-4.905*(x/101.09)^2};
+\addplot[pAmber,very thick,dashed,domain=0:1000,samples=80]{48.52*(x/97.19)-4.905*(x/97.19)^2};
+\addplot[pRed,only marks,mark=*,mark size=1.6pt] coordinates {(494.5,120) (1000,0) (1000,-20)};
+\draw[pInkLight,dashed] (axis cs:0,0)--(axis cs:1050,0);
+\legend{$\Delta y=0$,$\Delta y=-20$\,m}
+\end{axis}
+\end{tikzpicture}\\
+{\fontsize{6.4}{7.6}\selectfont\color{pInkLight} Both arcs peak at 120\,m and land 1000\,m down-range.}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Controls and HUD}
+\begin{frame}{\labstp\stp{1}{WHAT}\stp{4}{HOW}4.1 Operator controls\bref{\texttt{VRMissileLauncher.ControlsHelp}}}
+\begin{columns}[T]
+\column{0.50\textwidth}
+{\centering\fontsize{7.2}{9}\selectfont\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{pTeal!6}{white}
+\begin{tabular}{@{}l l@{}}\toprule
+\rowcolor{pInk}\color{white}\bfseries Input (Quest 3S) & \color{white}\bfseries Action\\\midrule
+hold \textbf{right trigger} & aim mode (shows predicted path)\\
+right stick left / right & azimuth (yaw, 60$^\circ$/s)\\
+right stick up / down & range (150\,m/s)\\
+left stick up / down & apex height (80\,m/s)\\
+\textbf{A} (right) & fire\\
+\textbf{X} (left) & new set of targets\\
+\textbf{Y} (left) & reset score\\\bottomrule
+\end{tabular}\par}
+\begin{keybox}[XR LOCOMOTION INTERCEPTED]
+While aiming, the sticks drive the turret instead of moving the XR rig, so the trainee does not drift.
+\end{keybox}
+\column{0.47\textwidth}
+\begin{procbox}[PROCEDURE: ONE FIRING DRILL]
+\begin{enumerate}\setlength\itemsep{1.5pt}
+\item Read the target: bearing, range, height difference (HUD, red line).
+\item Hold the trigger; swing the turret to the bearing.
+\item Set range, then apex; watch the yellow path meet the target.
+\item Check \textbf{PRED.\ ERROR} is green and the tide signal allows firing.
+\item Press \textbf{A}; follow the chase view; read the result.
+\end{enumerate}
+\end{procbox}
+\begin{lifebox}
+Like a \textbf{basketball free throw}: decide how far and how high, and the arm works out the speed. Here the code does the arm's job.
+\end{lifebox}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{\labstp\stp{1}{WHAT}\stp{4}{HOW}4.2 Fire-control console and missile panel\bref{\texttt{DRSTiCommon.cs: HudText, MissileParams}}}
+\begin{columns}[T]
+\column{0.53\textwidth}
+\begin{outbox}[FIRE-CONTROL CONSOLE (format)]
+DRSTi FIRE CONTROL   AIMING  -  press A to fire
+HIGH TIDE - HOLD FIRE            (only when red)
+AZ 012.0 deg    EL 25.6 deg
+RANGE SET 1000 m    APEX 120 m
+V0 112 m/s    TOF 9.9 s
+PRED. IMPACT  RNG 1000 m  AZ 012.0
+TARGET T2  AZ 013.1  RNG 1012 m  dH -20 m
+PRED. ERROR 21 m
+MISSILE T+4.2 s  ALT 104 m  SPD 104 m/s  DR 425 m
+LAST: NEAR MISS  21 m  (+33)
+SCORE 133   SHOTS 2  HITS 1  NEAR 1  MEAN MISS 12 m
+\end{outbox}
+{\fontsize{6.2}{7.4}\selectfont\color{pInkLight} Field layout from \texttt{HudText.Build}; numbers are an illustration.\par}
+\column{0.44\textwidth}
+\begin{defbox}[PANELS IN THE HEADSET]
+\begin{frag}
+\item \textbf{Console} in front-left of the operator, attached to the XR rig.
+\item \textbf{Missile parameters} above the left controller: elevation, azimuth, range, apex, $v_0$ and Mach, time of flight; in flight: T+, altitude, speed, flight-path angle, downrange, distance to impact.
+\item \textbf{Clock} (\texttt{DRSTiClock}) and \textbf{controls help} fixed in view (\texttt{FollowHMD}).
+\item \textbf{Flight tag} next to the missile: T+, ALT, SPD.
+\end{frag}
+\end{defbox}
+\begin{keybox}[COLOUR CODE]
+Prediction error \textcolor{pGreen}{\textbf{green}} $\le$15\,m, \textcolor{pAmber}{\textbf{yellow}} $\le$50\,m, \textcolor{pRed}{\textbf{red}} beyond.
+\end{keybox}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Target range and scoring}
+\begin{frame}[fragile]{\labstp\stp{1}{WHAT}\stp{4}{HOW}5.1 Target range and scoring\bref{\texttt{TargetRange.cs}}}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{defbox}[TARGET PLACEMENT]
+\begin{frag}
+\item 3 targets on the terrain, 600--3000\,m from the battery, within $\pm35^\circ$ of its heading, at least 250\,m apart.
+\item 60\,m beacon; respawns 4\,s after a hit; the target nearest the aim line is shown on the HUD.
+\end{frag}
+\end{defbox}
+\begin{defbox}[SCORING A SHOT]
+$d=$ horizontal distance from impact to the nearest live target.\\[3pt]
+{\centering\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l r@{}}\toprule
+\textbf{Result} & \textbf{Distance} & \textbf{Points}\\\midrule
+\textcolor{pGreen}{\textbf{direct hit}} & $d\le15$\,m & 100\\
+\textcolor{pAmber}{\textbf{near miss}} & $15<d\le50$\,m & $10+40k$\\
+\textcolor{pRed}{\textbf{miss}} & $d>50$\,m & 0\\\bottomrule
+\end{tabular}\par}
+\vspace{2pt}
+$k=1-(d-15)/35$, rounded; no live target $\to$ \emph{NO TARGET}.
+\end{defbox}
+\column{0.49\textwidth}
+\begin{csbox}[TargetRange.cs (Score, excerpt)]
+if (bd <= directHitRadius) {          // 15 m
+    s.result = "DIRECT HIT";
+    s.points = directHitPoints;       // 100
+    DirectHits++;  Kill(best);
+}
+else if (bd <= nearMissRadius) {      // 50 m
+    float k = 1f - (bd - directHitRadius)
+            / (nearMissRadius - directHitRadius);
+    s.result = "NEAR MISS";
+    s.points = Mathf.RoundToInt(
+        10 + (nearMissMaxPoints - 10) * k);    // max 50
+    NearMisses++;
+}
+else { s.result = "MISS"; s.points = 0; }
+\end{csbox}
+\begin{exbox}[NEAR-MISS POINTS]
+$d=15\to50$, \ $25\to39$, \ $40\to21$, \ $50\to10$ points.
+\end{exbox}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Sea and tide}
+\begin{frame}{\labstp\stp{1}{WHAT}\stp{4}{HOW}6.1 Sea, shoreline and tide\bref{\texttt{WaterSystem.cs} $\cdot$ \texttt{DRSTiWater.shader}}}
+\begin{columns}[T]
+\column{0.50\textwidth}
+\begin{defbox}[WHAT THE WATER SYSTEM DOES]
+\begin{frag}
+\item Sea at the Water System's $y$; the tide moves a hidden child surface, never other objects.
+\item Samples terrain height (batched raycasts) and builds a \textbf{signed distance-to-shore texture}: foam and incoming wave lines follow the real coastline; rebuilt as the tide moves.
+\item Flood fill from the terrain border removes inland ``lakes''.
+\item A collider at the surface stops the predicted path and missiles; impacts throw a white splash.
+\item Generated surf sound, louder at high tide.
+\end{frag}
+\end{defbox}
+\column{0.47\textwidth}
+\begin{defbox}[TIDE MODEL]
+Sea level $= y_0 + A\sin\!\big(2\pi(t/T+\phi)\big)$, \ amplitude $A$, cycle $T$ (real tides $\approx$12.4\,h; 30--120\,s for training).\\[2pt]
+Normalised level \ $L=\text{offset}/A\in[-1,1]$.
+\end{defbox}
+\begin{whybox}[WHY MODEL THE TIDE?]
+Coastal batteries work with a changing waterline: at high tide low ground floods, targets and safe areas change, and firing may be restricted.
+\end{whybox}
+\begin{keybox}[QUEST 3S SETTINGS]
+water mesh 160$\times$160 vertices $\cdot$ shoreline texture 256$^2$ $\cdot$ rebuild every 1\,cm of sea-level change.
+\end{keybox}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\labstp\stp{4}{HOW}\stp{3}{LIFE}6.2 The tide firing signal\bref{\texttt{TideAlarm.cs}}}
+\begin{columns}[T]
+\column{0.50\textwidth}
+{\centering\fontsize{7}{8.8}\selectfont\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l l l@{}}\toprule
+\rowcolor{pInk}\color{white}\bfseries Signal & \color{white}\bfseries Condition & \color{white}\bfseries Message\\\midrule
+\cellcolor{pGreen!15}\textbf{GREEN} & $L<0.1$ & LOW TIDE --- CLEAR TO FIRE\\
+\cellcolor{pAmber!20}\textbf{AMBER} & $0.1\le L<0.3$ & TIDE RISING --- PREPARE TO HOLD\\
+\cellcolor{pRed!15}\textbf{RED} & $L\ge0.3$ & HIGH TIDE --- HOLD FIRE (flashing)\\\bottomrule
+\end{tabular}\par}
+\vspace{2pt}
+{\fontsize{6.4}{7.6}\selectfont\color{pInkLight} Thresholds are Inspector values: \texttt{holdFireAbove}$=0.3$, \texttt{warningBand}$=0.2$.\par}
+\begin{procbox}[WHAT HAPPENS ON RED]
+\begin{enumerate}\setlength\itemsep{1pt}
+\item Panel turns red and flashes; three two-tone alarm beeps.
+\item HUD adds \textbf{HIGH TIDE -- HOLD FIRE}.
+\item Each shot logs its signal and tide offset; shots fired on red are flagged (\texttt{fired\_on\_hold}).
+\item Optional \texttt{blockFiringAtHighTide}: launcher refuses to fire.
+\end{enumerate}
+\end{procbox}
+\column{0.47\textwidth}
+\begin{lifebox}
+A \textbf{traffic signal at a level crossing}: green go, amber get ready to stop, red stop --- except the ``train'' is the rising sea.
+\end{lifebox}
+\begin{whybox}[TRAINING VALUE]
+Trainees learn to check range conditions \emph{before} firing, not only the aim. The log shows whether they obeyed the signal.
+\end{whybox}
+\begin{keybox}[ADVISORY OR LOCKED]
+Default is \emph{advisory} (violations only logged) so instructors can test judgement; switch to \emph{locked} for drill mode.
+\end{keybox}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\section{VR demonstration}
+\begin{frame}{\labstp\stp{5}{RESULT}7.1 VR demonstration on Meta Quest 3S\bref{Headset recording, 6 Nov 2026, 2\,min 43\,s}}
+\begin{columns}[T]
+\column{0.49\textwidth}
+\snap{demo_editor.jpg}{0.6}\\[1pt]
+{\centering\fontsize{6.6}{7.8}\selectfont\color{pInkLight} Unity~6.3 editor in the headset over Quest Link, ready to enter Play mode.\par}
+\column{0.49\textwidth}
+\snap{demo_63.jpg}{0.6}\\[1pt]
+{\centering\fontsize{6.6}{7.8}\selectfont\color{pInkLight} Play mode: battery on the coastline, yellow predicted arc to the target, clock and tide panel in view.\par}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\labstp\stp{5}{RESULT}7.2 Coastal terrain and live trajectory\bref{Headset recording, 6 Nov 2026}}
+\begin{columns}[T]
+\column{0.58\textwidth}
+\snap{demo_77.jpg}{0.74}
+\column{0.39\textwidth}
+\begin{defbox}[WHAT THE SNAPSHOT SHOWS]
+\begin{frag}
+\item Satellite-textured coastal terrain with the sea around it.
+\item Battery on the shore; target pin inland.
+\item Yellow predicted path, stopping where it meets the ground.
+\item Low ground flooded (high tide): the shoreline texture follows the sea level.
+\item Live date and time panel (\texttt{DRSTiClock}).
+\end{frag}
+\end{defbox}
+\begin{keybox}
+Markers keep a constant apparent size (\texttt{MapSymbol}), so battery, targets and missile stay visible from the overview.
+\end{keybox}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\labstp\stp{5}{RESULT}7.3 Tide signal in the headset\bref{Headset recording, 6 Nov 2026}}
+\begin{columns}[T]
+\column{0.32\textwidth}\centering
+\snap{demo_63.jpg}{0.5}\\[1pt]
+{\fontsize{6.6}{7.8}\selectfont\textcolor{pGreen}{\textbf{LOW TIDE --- CLEAR TO FIRE}}\\ tide $-0.98$\,m, falling}
+\column{0.32\textwidth}\centering
+\snap{demo_58.jpg}{0.5}\\[1pt]
+{\fontsize{6.6}{7.8}\selectfont\textcolor{pAmber}{\textbf{TIDE RISING --- PREPARE TO HOLD}}\\ tide $+0.22$\,m}
+\column{0.32\textwidth}\centering
+\snap{demo_93.jpg}{0.5}\\[1pt]
+{\fontsize{6.6}{7.8}\selectfont\textcolor{pRed}{\textbf{HIGH TIDE --- HOLD FIRE}}\\ tide $+0.98$\,m, rising}
+\end{columns}
+\vspace{3pt}
+\begin{keybox}[COMPARE LEFT AND RIGHT]
+Same battery and target: at high tide the low coastal strip floods (white foam edges), and the signal turns red. In the demo the tide amplitude was set to about 1\,m.
+\end{keybox}
+\end{frame}
+
+% =====================================================================
+\section{Session logs and results}
+\begin{frame}[fragile]{\labstp\stp{4}{HOW}8.1 Session logging\bref{\texttt{SessionLogger.cs}}}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\begin{csbox}[SessionLogger.cs (CSV header)]
+"session_id", "trainee", "shot", "wall_clock",
+"fire_time_s", "time_since_prev_shot_s",
+"azimuth_deg", "elevation_deg", "range_set_m", "apex_set_m",
+"launch_speed_mps", "predicted_tof_s", "actual_tof_s",
+"launch_x/y/z", "pred_impact_x/y/z", "impact_x/y/z",
+"target_id", "target_x/y/z", "target_range_m",
+"miss_distance_m", "result", "points", "total_score",
+"tide_signal", "tide_offset_m", "fired_on_hold"
+\end{csbox}
+\begin{outbox}[session\_20261030\_130405\_summary.txt]
+DRSTi session summary
+Session:   20261030_130405
+Shots fired: 1      Scored shots: 1
+Direct hits:  1     Near misses:  0
+Mean miss:    2.7 m Total score:  100
+\end{outbox}
+\column{0.43\textwidth}
+\begin{procbox}[WHERE AND WHEN]
+\begin{enumerate}\setlength\itemsep{1.5pt}
+\item Session starts with Play: file \texttt{session\_<yyyyMMdd\_HHmmss>.csv}.
+\item One row is written at every \texttt{MissileImpacted} event and flushed at once (no data lost on a crash).
+\item At the end a \texttt{\_summary.txt} gives totals and score.
+\item Editor: \texttt{<project>/SessionLogs}; Quest build: \texttt{persistentDataPath/SessionLogs}.
+\end{enumerate}
+\end{procbox}
+\begin{whybox}[WHY LOG EVERY SHOT?]
+Instructors can replay a trainee's decisions --- aim, timing, tide --- and measure improvement across sessions.
+\end{whybox}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\labstp\stp{5}{RESULT}8.2 Test results, 29--30 October 2026\bref{35 summary files in \texttt{SessionLogs}}}
+\centering
+{\fontsize{7.6}{9.4}\selectfont\setlength{\tabcolsep}{6pt}
+\rowcolors{2}{pTeal!6}{white}
+\begin{tabular}{@{}l r r r r r r r@{}}\toprule
+\rowcolor{pInk}\color{white}\bfseries Day & \color{white}\bfseries Sessions & \color{white}\bfseries Empty & \color{white}\bfseries Shots & \color{white}\bfseries Scored & \color{white}\bfseries Hits & \color{white}\bfseries Near & \color{white}\bfseries Score\\\midrule
+29 Oct 2026 & 14 & 2 & 35 & 34 & 1 & 3 & 208\\
+30 Oct 2026 & 21 & 10 & 48 & 23 & 2 & 4 & 357\\\midrule
+\rowcolor{pAmber!12}\textbf{Total} & \textbf{35} & \textbf{12} & \textbf{83} & \textbf{57} & \textbf{3} & \textbf{7} & \textbf{565}\\\bottomrule
+\end{tabular}\par}
+\vspace{8pt}
+\begin{columns}[T]
+\column{0.23\textwidth}\centering{\fontsize{22}{24}\selectfont\color{pTeal}\bfseries 83}\\{\fontsize{7}{8}\selectfont shots fired}
+\column{0.23\textwidth}\centering{\fontsize{22}{24}\selectfont\color{pRed}\bfseries 2.7\,m}\\{\fontsize{7}{8}\selectfont best miss (direct hit)}
+\column{0.23\textwidth}\centering{\fontsize{22}{24}\selectfont\color{pAmber}\bfseries 10}\\{\fontsize{7}{8}\selectfont hits + near misses}
+\column{0.23\textwidth}\centering{\fontsize{22}{24}\selectfont\color{pBlue}\bfseries 565}\\{\fontsize{7}{8}\selectfont total points}
+\end{columns}
+\vspace{6pt}
+\begin{keybox}[HOW TO READ IT]
+\emph{Empty} sessions were Play-mode start/stop checks during development. All sessions used the default trainee ID \texttt{trainee}.
+\end{keybox}
+\end{frame}
+
+\begin{frame}{\labstp\stp{5}{RESULT}8.3 Accuracy over the test sessions\bref{Mean miss per scored session}}
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=13cm,height=5.6cm,xlabel={scored session, in time order},ylabel={mean miss (m)},
+  xmin=0.5,xmax=19.5,ymin=1,ymax=3000,grid=major,grid style={pInk!10},xtick={1,...,19},
+  tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[pInk,thick,mark=*,mark options={fill=pAmber,draw=pAmber}] coordinates
+ {(1,790.6) (2,878.4) (3,1547.1) (4,1449.5) (5,1118.2) (6,1652.2) (7,82.1) (8,98.5) (9,790.4) (10,188.8)
+  (11,281.0) (12,28.2) (13,193.0) (14,336.3) (15,370.1) (16,2.7) (17,26.2) (18,492.6) (19,553.4)};
+\addplot[pGreen,dashed,domain=0.5:19.5]{15};
+\addplot[pAmber,dashed,domain=0.5:19.5]{50};
+\draw[pInkLight,dashed] (axis cs:12.5,1)--(axis cs:12.5,3000);
+\node[font=\scriptsize,text=pInkLight,fill=white,inner sep=1pt] at (axis cs:10.5,1.7) {29 Oct};
+\node[font=\scriptsize,text=pInkLight,fill=white,inner sep=1pt] at (axis cs:14.5,1.7) {30 Oct};
+\node[font=\tiny,text=pGreen,anchor=south west] at (axis cs:0.6,15) {direct hit 15\,m};
+\node[font=\tiny,text=pAmber,anchor=south west] at (axis cs:0.6,50) {near miss 50\,m};
+\end{semilogyaxis}
+\end{tikzpicture}\\[2pt]
+\begin{keybox}[TREND]
+First sessions missed by 0.8--1.7\,km; by the end of 29 Oct the mean miss was 28\,m, and on 30 Oct a 2.7\,m direct hit and a 26\,m session.
+\end{keybox}
+\end{frame}
+
+\begin{frame}{\labstp\stp{5}{RESULT}\stp{6}{NEXT}8.4 Observations and logging fixes\bref{From the CSV and summary files}}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{exbox}[OBSERVATIONS]
+\begin{frag}
+\item Clear learning curve: km-level misses $\to$ direct hits within two days.
+\item Each CSV row keeps predicted and actual impact, so prediction accuracy can be checked shot by shot.
+\item 30 Oct, 10:52: 14 shots all \emph{NO TARGET} --- no live target in the scene.
+\item Sessions with scored shots but mean miss 0.0\,m had only \emph{NO TARGET} results: no miss distance to average.
+\end{frag}
+\end{exbox}
+\column{0.49\textwidth}
+\begin{keybox}[FIXES TO MAKE]
+\begin{enumerate}\setlength\itemsep{1.5pt}
+\item \textbf{Duration} reads 0\,s in every summary: compute it from the wall clock (\texttt{DateTime.Now - startedAt}) instead of \texttt{Time.time} at shutdown.
+\item Do not create a log file until the first shot (removes 12 empty sessions).
+\item Ask for a trainee ID at start (all logs say \texttt{trainee}).
+\item Report \emph{NO TARGET} shots separately in the summary.
+\end{enumerate}
+\end{keybox}
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\section{TiHAN collaboration}
+\begin{frame}{\labstp\stp{1}{WHAT}\stp{2}{WHY}9.1 Discussion with TiHAN CEO, 23 October 2026\bref{TiHAN, IIT Hyderabad}}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{defbox}[PURPOSE]
+A small demonstration in which a TiHAN drone scans an area, so the simulator can run on \textbf{captured real terrain} of a known site.
+\end{defbox}
+\begin{procbox}[POINTS DISCUSSED]
+\begin{enumerate}\setlength\itemsep{1.5pt}
+\item \textbf{Scope:} short flight over a small area at the TiHAN testbed, IITH campus.
+\item \textbf{Data:} overlapping aerial images (LiDAR if available).
+\item \textbf{Output:} orthomosaic + digital elevation model (DEM) / textured mesh.
+\item \textbf{Logistics:} permissions, pilot and safety by TiHAN; date fixed jointly.
+\end{enumerate}
+\end{procbox}
+\column{0.45\textwidth}
+\begin{whybox}[BENEFIT TO DRSTi]
+\begin{frag}
+\item The firing solution already reads ground height ($\Delta y$) by raycast: real terrain gives real target heights.
+\item The water system builds its shoreline from terrain height: it works unchanged on a scanned coast.
+\item A known site lets trainees rehearse on ground they will actually use.
+\end{frag}
+\end{whybox}
+\begin{lifebox}
+Like moving from a \textbf{practice pitch} to the \textbf{match ground}: same game, but the real slopes and edges.
+\end{lifebox}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\labstp\stp{4}{HOW}\stp{6}{NEXT}9.2 From drone scan to the Unity range\bref{Planned pipeline}}
+\centering
+\begin{tikzpicture}[font=\sffamily\fontsize{6.6}{7.8}\selectfont,node distance=5mm]
+\node[s=pTeal] (a) {\bfseries 1 Drone survey\\TiHAN};
+\node[s=pBlue,right=of a] (b) {\bfseries 2 Photogrammetry\\processing};
+\node[s=pPurple,right=of b] (c) {\bfseries 3 DEM +\\orthomosaic};
+\node[s=pAmber,right=of c] (d) {\bfseries 4 Unity terrain\\mesh + texture};
+\node[s=pRed,right=of d] (e) {\bfseries 5 Water, targets,\\test on Quest 3S};
+\foreach \u/\v in {a/b,b/c,c/d,d/e}\draw[a](\u)--(\v);
+\end{tikzpicture}\\[6pt]
+{\fontsize{7.2}{9}\selectfont\setlength{\tabcolsep}{5pt}
+\rowcolors{2}{pTeal!6}{white}
+\begin{tabular}{@{}l l l@{}}\toprule
+\rowcolor{pInk}\color{white}\bfseries Action & \color{white}\bfseries Owner & \color{white}\bfseries Target date\\\midrule
+Confirm survey area, altitude and image overlap & TiHAN / Kalyan & \alert{[date]}\\
+Conduct demo flight and share raw data & TiHAN & \alert{[date]}\\
+Process data into DEM + orthomosaic & Kalyan & \alert{[date]}\\
+Import into Unity; snap battery and targets; rebuild sea & Kalyan & \alert{[date]}\\
+Test and record on Quest 3S & Kalyan & \alert{[date]}\\\bottomrule
+\end{tabular}\par}
+\end{frame}
+
+% =====================================================================
+\section{Next steps}
+\begin{frame}{\labstp\stp{6}{NEXT}10.1 Next steps\bref{Plan for Nov--Dec 2026}}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.53\textwidth}
+\colhead{pAmber}{WORK PLANNED}
+{\fontsize{8}{10}\selectfont
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item \textbf{Real terrain:} import the TiHAN drone scan (Part 9).
+\item \textbf{Physics:} add drag and thrust phases (numerical integration, RK4) behind the same range/apex interface.
+\item \textbf{Logging:} the four fixes of slide 8.4.
+\item \textbf{Instructor station:} second screen using the existing camera framings (chase, impact, target area, battery, map).
+\item \textbf{Assessment:} per-trainee progress report built from the CSV logs.
+\item \textbf{Standalone build:} profile and run without the PC on Quest~3S.
+\end{enumerate}}
+\end{column}
+\begin{column}{0.43\textwidth}
+\colhead{pTeal}{EXPECTED OUTCOME}
+{\fontsize{7.4}{9.4}\selectfont\color{pInkLight}
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item Training on a real, known site
+\item Realistic flight times and impact spread
+\item Clean, comparable session data
+\item Instructor sees what the trainee sees
+\item Evidence of trainee improvement
+\item Portable, cable-free training kit
+\end{enumerate}}
+\vspace{4pt}
+\labbanner{STATUS}{core simulator, scoring, logging and tide signal working; terrain capture next.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\labstp Summary\bref{1 September -- 31 October 2026}}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\begin{keybox}[WHAT WAS ACHIEVED]
+\begin{frag}
+\item VR missile battery on a coastal terrain, running on Meta Quest~3S.
+\item Exact range/apex firing solution with a live predicted path on real ground.
+\item Targets, scoring, fire-control console and missile parameter panel.
+\item Sea with shoreline, surf, splashes, tides and a green/amber/red firing signal.
+\item 35 sessions and 83 shots logged; accuracy improved from km-level misses to a 2.7\,m direct hit.
+\item Drone terrain-scan demo planned with TiHAN.
+\end{frag}
+\end{keybox}
+\column{0.40\textwidth}
+\snap{demo_93.jpg}{0.45}\\[6pt]
+\centering{\fontsize{16}{18}\selectfont\color{pInk}\bfseries Thank you}\\[2pt]
+{\fontsize{7.4}{9}\selectfont G.~Kalyan Ramana \;$\cdot$\; gkalyanramana@gmail.com}
+\end{columns}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,9 @@
+BeachWaves_Loop.ogg
+-------------------
+Seamless ~19 s stereo loop stitched from four recordings ("alkaibeach", wave_01 - wave_04)
+by "jasinski" (Freesound #18363), published on OpenGameArt as "Beach Ocean Waves":
+https://opengameart.org/content/beach-ocean-waves
+
+License: CC0 1.0 (public domain) - free to use, no attribution required.
+Processing: level-matched, re-ordered (1,3,2,4,2,1,4,3), joined with 0.7 s equal-power crossfades,
+end crossfaded into start for a click-free loop, normalised, encoded Ogg Vorbis q5, 44.1 kHz.
